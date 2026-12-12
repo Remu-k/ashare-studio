@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ashare-studio · A 股量化研究工作站</title>
+  <link rel="stylesheet" href="/vendor/element-plus.css" />
+  <link rel="stylesheet" href="/css/studio.css" />
+</head>
+<body>
+  <div id="app" class="studio-shell">
+    <aside class="studio-sidebar">
+      <div class="brand-box">
+        <div class="brand-title">ashare-studio</div>
+        <div class="brand-sub">v{{ health.version }} · 诚实 A 股量化工作站</div>
+      </div>
+
+      <nav class="nav-list">
+        <div
+          v-for="p in pages"
+          :key="p.key"
+          class="nav-item"
+          :class="{ active: activeTab === p.key }"
+          @click="navigate(p.key)"
+        >
+          <span class="nav-badge">{{ p.num }}</span>
+          <span>{{ p.title }}</span>
+        </div>
+      </nav>
+
+      <div class="sidebar-status">
+        <div><strong>引擎内核</strong>：ashare-bt</div>
+        <div><strong>存储后端</strong>：{{ (summary.backend || health.backend || 'sqlite').toUpperCase() }}</div>
+        <div><strong>样本股票</strong>：{{ summary.stock_count || 0 }} 只</div>
+        <div><strong>回测记录</strong>：{{ summary.backtest_count || 0 }} 次</div>
+      </div>
+    </aside>
+
+    <div class="studio-main">
+      <header class="studio-header">
+        <div>
+          <div class="header-title">Step {{ currentPage.num }} · {{ currentPage.title }}</div>
+          <div class="header-desc">{{ currentPage.desc }}</div>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <el-tag type="success" effect="plain" size="small">离线静态资源 · 零 SQL Server</el-tag>
+          <el-button size="small" @click="refreshSummary()">刷新状态</el-button>
+        </div>
+      </header>
+
+      <main class="studio-content">
+        <wizard-page
+          v-if="activeTab === 'wizard'"
+          :summary="summary"
+          @refresh-all="refreshSummary"
+          @navigate="navigate"
+        ></wizard-page>
+
+        <factors-page
+          v-if="activeTab === 'factors'"
+          @refresh-summary="refreshSummary"
+        ></factors-page>
+
+        <portfolio-page
+          v-if="activeTab === 'portfolio'"
+          :shared-config="pendingBacktestConfig"
+          @apply-and-backtest="onApplyAndBacktest"
+        ></portfolio-page>
+
+        <backtest-page
+          v-if="activeTab === 'backtest'"
+          :pending-config="pendingBacktestConfig"
+          :initial-run-id="latestRunId"
+          @clear-pending="pendingBacktestConfig = null"
+          @refresh-summary="refreshSummary"
+        ></backtest-page>
+
+        <report-page
+          v-if="activeTab === 'report'"
+        ></report-page>
+      </main>
+
+      <footer class="studio-footer">
+        <span><strong>合规与免责声明：</strong>{{ health.disclaimer || '仅供量化工程与统计方法学习研究，不构成任何证券投资建议，软件不附带真实行情数据。' }}</span>
+        <span>Powered by ashare-bt &amp; ashare-studio</span>
+      </footer>
+    </div>
+  </div>
+
+  <script src="/vendor/vue.global.prod.js"></script>
+  <script src="/vendor/element-plus.full.min.js"></script>
+  <script src="/vendor/element-plus-locale-zh-cn.min.js"></script>
+  <script src="/vendor/echarts.min.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

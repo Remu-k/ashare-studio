@@ -1,0 +1,17 @@
+services:
+  ashare-studio:
+    build: .
+    container_name: ashare-studio
+    ports:
+      - "${ASHARE_STUDIO_PORT:-8080}:8080"
+    environment:
+      - ASHARE_STUDIO_HOST=0.0.0.0
+      - ASHARE_STUDIO_PORT=8080
+      - ASHARE_STUDIO_DATA_DIR=/app/data
+      - TUSHARE_TOKEN=${TUSHARE_TOKEN:-}
+    volumes:
+      - studio_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  studio_data:
