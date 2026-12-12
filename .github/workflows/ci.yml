@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12", "3.13"]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies and ashare-studio
+        run: |
+          python -m pip install --upgrade pip
+          pip install "ashare-bt @ git+https://github.com/Remu-k/ashare-bt.git@v0.2.0"
+          pip install -e ".[dev]"
+
+      - name: Run automated test suite
+        run: pytest -v
+
+      - name: Run CLI selftest
+        run: ashare-studio selftest
